@@ -72,19 +72,27 @@ namespace UmamusumeExplorer.Controls
             if (CharacterSystemText is null) return null;
 
             ManifestEntry? acbAsset = AssetTables.AudioAssetEntries.FirstOrDefault(a => a.BaseName == CharacterSystemText.CueSheet + ".acb");
-            ManifestEntry? awbAsset = AssetTables.AudioAssetEntries.FirstOrDefault(a => a.BaseName == CharacterSystemText.CueSheet + ".awb");
-
-            if (acbAsset is null && awbAsset is null) return null;
-
+            if (acbAsset is null) return null;
             string acbPath = UmaDataHelper.GetPath(acbAsset);
-            string awbPath = UmaDataHelper.GetPath(awbAsset);
-
-            if (!File.Exists(awbPath)) return null;
-
             AcbReader acb = new(File.OpenRead(acbPath));
-            AwbReader awb = new(File.OpenRead(awbPath));
 
-            return new UmaWaveStream(awb, acb.GetWaveIdFromCueId(CharacterSystemText.CueId));
+            Waveform waveform = (acb.CueIdToWaveMap.FirstOrDefault(c => c.Item1 == CharacterSystemText.CueId)?.Item2) ??
+                throw new Exception("Unable to get voice waveform.");
+
+            AwbReader awb;
+            if (waveform.Streaming == 0)
+            {
+                awb = acb.GetAwb();
+            }
+            else
+            {
+                ManifestEntry? awbAsset = AssetTables.AudioAssetEntries.FirstOrDefault(a => a.BaseName == CharacterSystemText.CueSheet + ".awb");
+                string awbPath = UmaDataHelper.GetPath(awbAsset);
+                if (!File.Exists(awbPath)) return null;
+                awb = new(File.OpenRead(awbPath));
+            }
+
+            return new UmaWaveStream(awb, waveform.Id);
         }
 
         private void ClickHit(object? sender, EventArgs e)
