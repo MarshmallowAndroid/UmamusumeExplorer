@@ -15,7 +15,7 @@ namespace UmamusumeData.DataDirectories
         private static readonly string dmmDirectory = Path.Combine(appData, "dmmgameplayer5");
         private static readonly string dmmConfigPath = Path.Combine(dmmDirectory, "dmmgame.cnf");
 
-        public override string Name => "DMM Games";
+        public override string Name => "DMM Games (Japan)";
 
         public override bool Exists()
         {
