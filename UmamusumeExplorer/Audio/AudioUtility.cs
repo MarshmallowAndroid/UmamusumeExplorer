@@ -11,7 +11,10 @@ namespace UmamusumeExplorer.Audio
     {
         public static long BytesToSamples(long bytes, WaveFormat waveFormat)
         {
-            return bytes / waveFormat.Channels / (waveFormat.BitsPerSample / 8);
+            long convert = bytes / waveFormat.Channels / (waveFormat.BitsPerSample / 8);
+            if (convert % 2 != 0)
+                convert += 1;
+            return convert;
         }
 
         public static long SamplesToBytes(long samples, WaveFormat waveFormat)

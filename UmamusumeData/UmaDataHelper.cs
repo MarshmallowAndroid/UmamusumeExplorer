@@ -18,7 +18,8 @@ namespace UmamusumeData
         [
             new DefaultDataDirectory(),
             new DmmDataDirectory(),
-            new SteamJapanDataDirectory()
+            new SteamJapanDataDirectory(),
+            new SteamGlobalDataDirectory()
         ];
 
         private static bool isMetaFileEncrypted = false;
