@@ -64,7 +64,7 @@ namespace UmamusumeData
                 reader.Dispose();
             }
 
-            SQLitePCL.Batteries_V2.Init();
+            Batteries_V2.Init();
         }
 
         public static string GetPath(ManifestEntry? entry)
@@ -111,6 +111,8 @@ namespace UmamusumeData
 
         private static SQLiteConnection OpenDatabase(string databaseFile, bool encrypted = false)
         {
+            SQLiteConnection connection = new(databaseFile, SQLiteOpenFlags.ReadOnly);
+
             if (encrypted)
             {
                 if (string.IsNullOrEmpty(key))
@@ -121,12 +123,12 @@ namespace UmamusumeData
                     {
                         try
                         {
-                            using SQLiteConnection testConnection = OpenEncryptedDatabase(databaseFile, checkKey);
-                            _ = testConnection.ExecuteScalar<int>("SELECT count(*) FROM sqlite_master;");
+                            connection.ExecuteScalar<string>($"pragma hexkey = '{checkKey}';");
+                            connection.ExecuteScalar<int>("SELECT count(*) FROM sqlite_schema;");
                             key = checkKey;
                             break;
                         }
-                        catch (Exception exception) when (exception is SQLiteException or InvalidOperationException)
+                        catch (Exception exception)
                         {
                             lastException = exception;
                         }
@@ -134,37 +136,12 @@ namespace UmamusumeData
 
                     if (string.IsNullOrEmpty(key))
                     {
-                        throw new InvalidOperationException("Unable to open encrypted meta database with any known key.", lastException);
+                        throw new Exception("Unable to open encrypted database with any known key.", lastException);
                     }
                 }
-
-                return OpenEncryptedDatabase(databaseFile, key);
             }
 
-            return new SQLiteConnection(databaseFile, SQLiteOpenFlags.ReadWrite);
-        }
-
-        private static SQLiteConnection OpenEncryptedDatabase(string databaseFile, string hexKey)
-        {
-            SQLiteConnection connection = new(databaseFile, SQLiteOpenFlags.ReadWrite);
-
-            try
-            {
-                connection.ExecuteScalar<string>("pragma cipher = 'chacha20';");
-
-                int result = raw.sqlite3_key(connection.Handle, Convert.FromHexString(hexKey));
-                if (result != raw.SQLITE_OK)
-                {
-                    throw new InvalidOperationException($"sqlite3_key failed with result {result}.");
-                }
-
-                return connection;
-            }
-            catch
-            {
-                connection.Dispose();
-                throw;
-            }
+            return connection;
         }
 
         private static List<T> GetRows<T>(SQLiteConnection connection, Func<T, bool>? condition = null) where T : new()
