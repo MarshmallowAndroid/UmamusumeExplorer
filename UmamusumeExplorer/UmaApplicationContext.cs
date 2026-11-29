@@ -13,7 +13,7 @@ namespace UmamusumeExplorer
         {
             if (File.Exists(pathTextFile))
                 UmaDataHelper.UmamusumeDirectory = File.ReadAllText(pathTextFile).Trim();
-            else
+            if (!UmaDataHelper.CheckDirectory())
             {
                 List<DataDirectory> dataDirectories = UmaDataHelper.ScanDirectories();
                 if (dataDirectories.Count > 0)

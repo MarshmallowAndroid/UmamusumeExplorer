@@ -14,11 +14,58 @@ namespace UmamusumeExplorer.Pages
         private IDictionary<string, ManifestEntry>? targetEntries;
         private readonly SortedDictionary<string, ManifestEntry> selectedEntries = [];
 
+        private readonly CheckBox rawExport = new() { Text = "Raw bundles", AutoSize = true };
         private bool searched;
 
         public FileBrowserControl()
         {
             InitializeComponent();
+            extractButton.Text = "Export…";
+            rawExport.Location = new Point(extractButton.Right + 8, extractButton.Top + 2);
+            rawExport.Anchor = extractButton.Anchor;
+            Controls.Add(rawExport);
+            var panels = new TabControl { Bounds = extractListView.Bounds, Anchor = extractListView.Anchor };
+            var previewPage = new TabPage("Preview");
+            var queuePage = new TabPage("Export queue");
+            var preview = new Controls.FilePreviewControl { Dock = DockStyle.Fill };
+            previewPage.Controls.Add(preview);
+            panels.TabPages.AddRange([previewPage, queuePage]);
+            Controls.Add(panels);
+            queuePage.Controls.Add(extractListView);
+            extractListView.Dock = DockStyle.Fill;
+            fileTreeView.AfterSelect += async (_, e) =>
+            {
+                var entry = e.Node?.Tag as ManifestEntry;
+                ManifestEntry? companion = null;
+                if (entry?.Name.EndsWith(".acb", StringComparison.OrdinalIgnoreCase) == true)
+                    entries.TryGetValue(entry.Name[..^4] + ".awb", out companion);
+                panels.SelectedTab = previewPage;
+                await preview.ShowEntry(entry, companion);
+            };
+            treeViewContextMenuStrip.Items.Insert(0, new ToolStripMenuItem("Browse Unity assets…", null, BrowseAssets));
+            fileTreeView.NodeMouseClick += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Right) fileTreeView.SelectedNode = e.Node;
+            };
+        }
+
+        private void BrowseAssets(object? sender, EventArgs e)
+        {
+            var node = fileTreeView.SelectedNode;
+            if (node == null || targetEntries == null) return;
+            LoadEntries();
+            IEnumerable<ManifestEntry> scope = targetEntries.Values;
+            if (node.Tag is ManifestEntry file) scope = [file];
+            else if (node.Parent != null)
+            {
+                string prefix = node.FullPath["Root/".Length..] + "/";
+                scope = scope.Where(entry => entry.Name.StartsWith(prefix, StringComparison.Ordinal));
+            }
+            using var browser = new AssetCatalogForm(scope.ToList());
+            browser.Text = $"Unity assets — {node.FullPath}";
+            browser.Size = new Size(1060, 650);
+            browser.StartPosition = FormStartPosition.CenterParent;
+            browser.ShowDialog(this);
         }
 
         private void FileBrowserControl_Load(object sender, EventArgs e)
@@ -244,68 +291,34 @@ namespace UmamusumeExplorer.Pages
 
         private async void ExtractButton_Click(object sender, EventArgs e)
         {
-            int total = extractListView.Items.Count;
-
-            if (total < 1) return;
-
-            FolderBrowserDialog folderBrowserDialog = new();
-            DialogResult dialogResult = folderBrowserDialog.ShowDialog();
-            if (dialogResult == DialogResult.Cancel) return;
-
-            string outputDirectory = folderBrowserDialog.SelectedPath;
-
-            object finishedLock = new();
-
-            Task[] copyTasks = new Task[total];
-            int index = 0;
-            int finished = 0;
-            foreach (ListViewItem item in extractListView.Items)
+            var selected = extractListView.Items.Cast<ListViewItem>().Select(item => item.Tag).OfType<ManifestEntry>().ToList();
+            if (selected.Count == 0) return;
+            using var dialog = new FolderBrowserDialog();
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            string directory = dialog.SelectedPath;
+            bool raw = rawExport.Checked;
+            var exporter = new QueueExporter();
+            IProgress<int> progress = new Progress<int>(value => { if (!IsDisposed) progressBar.Value = value; });
+            extractButton.Enabled = false;
+            try
             {
-                if (item.Tag is not ManifestEntry entry) continue;
-
-                copyTasks[index] = new Task(() =>
+                await Task.Run(() =>
                 {
-                    string dataFilePath = UmaDataHelper.GetPath(entry);
-                    string realFileName = entry.Name.TrimStart('/');
-                    long encryptionKey = entry.EncryptionKey;
-                    if (entry.Manifest.StartsWith("manifest")) realFileName += ".manifest";
-                    string realFilePath = Path.Combine(outputDirectory, realFileName);
-                    string destinationDirectory;
-
-                    string? directoryName = Path.GetDirectoryName(realFileName);
-                    if (!string.IsNullOrEmpty(directoryName))
-                        destinationDirectory = Path.Combine(outputDirectory, directoryName);
-                    else destinationDirectory = outputDirectory;
-
-                    Directory.CreateDirectory(destinationDirectory);
-
-                    if (!File.Exists(realFilePath) && File.Exists(dataFilePath))
+                    for (int i = 0; i < selected.Count; i++)
                     {
-                        if (encryptionKey == 0)
-                        {
-                            File.Copy(dataFilePath, realFilePath, true);
-                        }
-                        else
-                        {
-                            using EncryptedAssetStream assetStream = new(dataFilePath, encryptionKey);
-                            using FileStream destinationStream = new(realFilePath, FileMode.Create, FileAccess.Write);
-                            assetStream.CopyTo(destinationStream);
-                        }
-                    }
-
-                    lock (finishedLock)
-                    {
-                        finished++;
-                        Invoke(() => progressBar.Value = (int)((float)finished / total * 100.0F));
+                        var entry = selected[i];
+                        exporter.Export(entry, UmaDataHelper.GetPath(entry), directory, raw);
+                        progress.Report((i + 1) * 100 / selected.Count);
                     }
                 });
-                copyTasks[index++].Start();
+                if (!IsDisposed)
+                    MessageBox.Show(this, $"Exported {exporter.Written} files. Already present: {exporter.Existing}. Failed: {exporter.Failed}.\n{exporter.FirstError}".TrimEnd(),
+                        "Export complete", MessageBoxButtons.OK, exporter.Failed == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             }
-
-            await Task.WhenAll(copyTasks);
-
-            MessageBox.Show("Extract complete.", "Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            progressBar.Value = 0;
+            finally
+            {
+                if (!IsDisposed) { extractButton.Enabled = true; progressBar.Value = 0; }
+            }
         }
 
         private void OpenFileLocationToolStripMenuItem_Click(object sender, EventArgs e)
