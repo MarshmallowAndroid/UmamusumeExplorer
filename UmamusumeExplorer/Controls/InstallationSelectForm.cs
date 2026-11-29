@@ -24,6 +24,7 @@ namespace UmamusumeExplorer.Controls
                 installationListBox.Items.Add(item.Name);
             }
 
+            if (installationListBox.Items.Count > 0) installationListBox.SelectedIndex = 0;
             this.dataDirectories = dataDirectories;
         }
 

@@ -16,7 +16,7 @@ namespace UmamusumeExplorer.Assets
 
         private readonly byte[] keys;
 
-        public EncryptedAssetStream(string fileName, long key) : base(fileName, FileMode.Open, FileAccess.Read)
+        public EncryptedAssetStream(string fileName, long key) : base(fileName, FileMode.Open, FileAccess.Read, FileShare.Read)
         {
             keys = new byte[baseKeys.Length * 8];
 

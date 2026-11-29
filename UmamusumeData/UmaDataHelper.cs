@@ -14,13 +14,6 @@ namespace UmamusumeData
 
         private static string key = "";
 
-        private readonly static List<DataDirectory> dataDirectories =
-        [
-            new DefaultDataDirectory(),
-            new DmmDataDirectory(),
-            new SteamJapanDataDirectory()
-        ];
-
         private static bool isMetaFileEncrypted = false;
         private static List<ManifestEntry>? manifestEntries;
 
@@ -36,7 +29,7 @@ namespace UmamusumeData
         {
             List<DataDirectory> existingDirectories = [];
 
-            foreach (var dataDirectory in dataDirectories)
+            foreach (var dataDirectory in SteamDataDirectory.Candidates().Concat(new DataDirectory[] { new DefaultDataDirectory(), new DmmDataDirectory() }))
             {
                 if (dataDirectory.Exists())
                 {

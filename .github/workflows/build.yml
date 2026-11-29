@@ -2,18 +2,30 @@ name: CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [master]
   pull_request:
-    branches: [ "master" ]
+    branches: [master]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.number }}
     steps:
       - name: Checkout branch and submodules
         uses: actions/checkout@v4.2.2
         with:
-          submodules: 'recursive'
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
         with:
@@ -22,12 +34,65 @@ jobs:
         run: cmake -S .\AssetsTools.NET -B .\AssetsTools.NET\build
       - name: Build AssetsTools.NET texture decoder
         run: cmake --build .\AssetsTools.NET\build
-      - name: Build .NET project
-        run: dotnet publish .\UmamusumeExplorer --no-self-contained -r win-x64 -c Release -p:PublishSingleFile=true
-      - name: Zip up files
-        run: Compress-Archive .\UmamusumeExplorer\bin\Release\net8.0-windows\win-x64\publish\* build-win-x64.zip
+      - name: Determine release version
+        id: version
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: |
+          $number = & ./.github/workflows/release-version.ps1
+          "number=$number" >> $env:GITHUB_OUTPUT
+      - name: Publish Windows x64
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          $properties = @()
+          if ($env:RELEASE_VERSION) {
+            $properties = @("-p:Version=$env:RELEASE_VERSION", "-p:FileVersion=$env:RELEASE_VERSION.0", "-p:AssemblyVersion=$env:RELEASE_VERSION.0")
+          }
+          dotnet publish ./UmamusumeExplorer --no-self-contained -r win-x64 -c Release -p:PublishSingleFile=true @properties
       - name: Upload build artifact
         uses: actions/upload-artifact@v4.4.3
         with:
           name: build-win-x64
-          path: .\UmamusumeExplorer\bin\Release\net8.0-windows\win-x64\publish\
+          path: UmamusumeExplorer/bin/Release/net8.0-windows/win-x64/publish/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-win-x64
+          path: publish
+      - name: Tag the built commit and publish its archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="UmamusumeExplorer-$TAG-win-x64.zip"
+          test -s publish/UmamusumeExplorer.exe
+          (cd publish && 7z a -tzip "../$archive" .)
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+          else
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --draft --generate-notes --title "Umamusume Explorer $TAG"
+          fi
+          if [[ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" == true ]]; then
+            gh release upload "$TAG" "$archive" --clobber
+            gh release edit "$TAG" --draft=false
+          else
+            gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx "$archive"
+          fi
