@@ -105,10 +105,13 @@ namespace UmamusumeExplorer.Controls
             {
                 if (control is not CharacterPositionControl characterPosition) continue;
 
-                if (characterPosition.CharacterId != 0)
+                if (!allowDuplicatesCheckbox.Checked)
                 {
-                    if (characterPosition.CharacterId == selectedCharacter)
-                        characterPosition.CharacterId = initialCharacter;
+                    if (characterPosition.CharacterId != 0)
+                    {
+                        if (characterPosition.CharacterId == selectedCharacter)
+                            characterPosition.CharacterId = initialCharacter;
+                    }
                 }
             }
 

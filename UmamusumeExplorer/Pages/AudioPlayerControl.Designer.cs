@@ -169,10 +169,10 @@ namespace UmamusumeExplorer.Pages
             // 
             // audioTypeComboBox
             // 
+            resources.ApplyResources(audioTypeComboBox, "audioTypeComboBox");
             audioTypeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
             audioTypeComboBox.FormattingEnabled = true;
             audioTypeComboBox.Items.AddRange(new object[] { resources.GetString("audioTypeComboBox.Items"), resources.GetString("audioTypeComboBox.Items1"), resources.GetString("audioTypeComboBox.Items2"), resources.GetString("audioTypeComboBox.Items3"), resources.GetString("audioTypeComboBox.Items4"), resources.GetString("audioTypeComboBox.Items5") });
-            resources.ApplyResources(audioTypeComboBox, "audioTypeComboBox");
             audioTypeComboBox.Name = "audioTypeComboBox";
             audioTypeComboBox.SelectedIndexChanged += AudioTypeComboBox_SelectedIndexChanged;
             // 

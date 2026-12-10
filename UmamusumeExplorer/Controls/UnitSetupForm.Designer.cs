@@ -29,11 +29,14 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UnitSetupForm));
-            singersPanel = new System.Windows.Forms.FlowLayoutPanel();
-            tableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
-            confirmButton = new System.Windows.Forms.Button();
-            sfxCheckBox = new System.Windows.Forms.CheckBox();
+            singersPanel = new FlowLayoutPanel();
+            tableLayoutPanel = new TableLayoutPanel();
+            confirmButton = new Button();
+            optionsContainerPanel = new FlowLayoutPanel();
+            sfxCheckBox = new CheckBox();
+            allowDuplicatesCheckbox = new CheckBox();
             tableLayoutPanel.SuspendLayout();
+            optionsContainerPanel.SuspendLayout();
             SuspendLayout();
             // 
             // singersPanel
@@ -46,8 +49,8 @@
             resources.ApplyResources(tableLayoutPanel, "tableLayoutPanel");
             tableLayoutPanel.Controls.Add(singersPanel, 0, 0);
             tableLayoutPanel.Controls.Add(confirmButton, 0, 1);
-            tableLayoutPanel.Controls.Add(sfxCheckBox, 0, 2);
-            tableLayoutPanel.GrowStyle = System.Windows.Forms.TableLayoutPanelGrowStyle.FixedSize;
+            tableLayoutPanel.Controls.Add(optionsContainerPanel, 0, 2);
+            tableLayoutPanel.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
             tableLayoutPanel.Name = "tableLayoutPanel";
             // 
             // confirmButton
@@ -57,24 +60,39 @@
             confirmButton.UseVisualStyleBackColor = true;
             confirmButton.Click += ConfirmButton_Click;
             // 
+            // optionsContainerPanel
+            // 
+            resources.ApplyResources(optionsContainerPanel, "optionsContainerPanel");
+            optionsContainerPanel.Controls.Add(allowDuplicatesCheckbox);
+            optionsContainerPanel.Controls.Add(sfxCheckBox);
+            optionsContainerPanel.Name = "optionsContainerPanel";
+            // 
             // sfxCheckBox
             // 
             resources.ApplyResources(sfxCheckBox, "sfxCheckBox");
             sfxCheckBox.Checked = true;
-            sfxCheckBox.CheckState = System.Windows.Forms.CheckState.Checked;
+            sfxCheckBox.CheckState = CheckState.Checked;
             sfxCheckBox.Name = "sfxCheckBox";
             sfxCheckBox.UseVisualStyleBackColor = true;
+            // 
+            // allowDuplicatesCheckbox
+            // 
+            resources.ApplyResources(allowDuplicatesCheckbox, "allowDuplicatesCheckbox");
+            allowDuplicatesCheckbox.Name = "allowDuplicatesCheckbox";
+            allowDuplicatesCheckbox.UseVisualStyleBackColor = true;
             // 
             // UnitSetupForm
             // 
             AcceptButton = confirmButton;
             resources.ApplyResources(this, "$this");
-            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(tableLayoutPanel);
             MaximizeBox = false;
             Name = "UnitSetupForm";
             tableLayoutPanel.ResumeLayout(false);
             tableLayoutPanel.PerformLayout();
+            optionsContainerPanel.ResumeLayout(false);
+            optionsContainerPanel.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -84,6 +102,8 @@
         private System.Windows.Forms.FlowLayoutPanel singersPanel;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel;
         private System.Windows.Forms.Button confirmButton;
-        private System.Windows.Forms.CheckBox sfxCheckBox;
+        private FlowLayoutPanel optionsContainerPanel;
+        private CheckBox sfxCheckBox;
+        private CheckBox allowDuplicatesCheckbox;
     }
 }

@@ -94,7 +94,7 @@ namespace UmamusumeExplorer.Audio
                     do
                     {
                         charaId = allowedCharas.ElementAt(random.Next(0, allowedCharas.Count())).CharaId;
-                        if (CharacterPositions.Where(c => c.CharacterId == charaId).Count() > 0) continue;
+                        if (CharacterPositions.Any(c => c.CharacterId == charaId)) continue;
                         CharacterPositions[i].CharacterId = charaId;
                         break;
                     } while (true);
