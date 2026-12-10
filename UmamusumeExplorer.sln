@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31912.275
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11626.88
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UmamusumeExplorer", "UmamusumeExplorer\UmamusumeExplorer.csproj", "{3D0CF5B7-3467-44D7-A283-C8B11E1F0693}"
 EndProject
@@ -30,6 +30,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AssetsTools.NET", "AssetsTools.NET\AssetTools.NET\AssetsTools.NET.csproj", "{74E6826A-D081-42FF-84DF-C95CF45D8A82}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AssetsTools.NET.Texture", "AssetsTools.NET\AssetsTools.NET.Texture\AssetsTools.NET.Texture.csproj", "{2E7E53D8-D3D2-46E6-9F67-6ABB57F491DC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AcbViewerCLI", "AcbViewerCLI\AcbViewerCLI.csproj", "{2DF79B8E-7626-437B-BC36-3C3F1608495C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -173,6 +175,18 @@ Global
 		{2E7E53D8-D3D2-46E6-9F67-6ABB57F491DC}.Release|x64.Build.0 = Release|Any CPU
 		{2E7E53D8-D3D2-46E6-9F67-6ABB57F491DC}.Release|x86.ActiveCfg = Release|Any CPU
 		{2E7E53D8-D3D2-46E6-9F67-6ABB57F491DC}.Release|x86.Build.0 = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|x64.Build.0 = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Debug|x86.Build.0 = Debug|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|x64.ActiveCfg = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|x64.Build.0 = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|x86.ActiveCfg = Release|Any CPU
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -186,6 +200,7 @@ Global
 		{01377FB2-824D-4EDE-B50A-D93A4EEB4233} = {72305DB9-DD13-417D-AA7C-B2CE0FE4A2C5}
 		{74E6826A-D081-42FF-84DF-C95CF45D8A82} = {31DBD2D6-7CFB-4E1A-83C3-A45DE6882504}
 		{2E7E53D8-D3D2-46E6-9F67-6ABB57F491DC} = {31DBD2D6-7CFB-4E1A-83C3-A45DE6882504}
+		{2DF79B8E-7626-437B-BC36-3C3F1608495C} = {AA29BD52-839C-4B41-93B8-1B6C136D9C41}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {9A195C9D-7E02-494F-81EC-732F455C8644}
